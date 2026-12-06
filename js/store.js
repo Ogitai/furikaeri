@@ -8,6 +8,8 @@
 // 記録には、記録したときの項目名も一緒に残す。
 // 項目を削除しても、過去の記録はその名前で残る。
 
+import { daysBetween } from "./dates.js";
+
 export function createEmptyData() {
   return { version: 1, items: [], records: {}, lastBackupAt: null };
 }
@@ -92,4 +94,57 @@ export function setRating(data, date, itemId, rating) {
 export function setNote(data, date, field, text) {
   const rec = ensureRecord(data, date);
   rec[field] = text;
+}
+
+// ---- 保存と読み込み ----
+
+export const STORAGE_KEY = "furikaeri-data-v1";
+
+// storage は localStorage（テストでは同じ形の偽物）
+export function loadData(storage) {
+  const raw = storage.getItem(STORAGE_KEY);
+  if (raw === null) return createEmptyData();
+  try {
+    return importText(raw);
+  } catch {
+    // 読めない中身も消さずに別の名前で残しておく
+    storage.setItem("furikaeri-broken-" + Date.now(), raw);
+    return createEmptyData();
+  }
+}
+
+export function saveData(storage, data) {
+  storage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// ---- バックアップ ----
+
+export function exportText(data) {
+  return JSON.stringify(data);
+}
+
+// 形がおかしいものは読み込まずにエラーにする
+export function importText(text) {
+  let obj;
+  try {
+    obj = JSON.parse(text);
+  } catch {
+    throw new Error("読み込めない形式です");
+  }
+  const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  if (!isObject(obj) || obj.version !== 1 || !Array.isArray(obj.items) || !isObject(obj.records)) {
+    throw new Error("読み込めない形式です");
+  }
+  return obj;
+}
+
+// 最後のバックアップ（なければ一番古い記録の日）から7日たったら true
+export function needsBackup(data, today) {
+  const from = data.lastBackupAt ?? Object.keys(data.records).sort()[0];
+  if (!from) return false;
+  return daysBetween(from, today) >= 7;
+}
+
+export function markBackedUp(data, today) {
+  data.lastBackupAt = today;
 }
