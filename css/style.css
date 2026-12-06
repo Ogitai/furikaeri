@@ -74,6 +74,15 @@ h2 { font-size: 17px; margin: 28px 0 8px; }
 }
 .tabs button[aria-current="page"] { color: var(--accent); font-weight: 700; }
 
+.banner {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* 日付と点数 */
 .day-head {
   display: grid;

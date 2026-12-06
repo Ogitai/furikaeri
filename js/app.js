@@ -81,3 +81,8 @@ document.addEventListener("visibilitychange", () => {
 });
 
 render();
+
+// 電波がなくても開けるようにする（sw.js）
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}

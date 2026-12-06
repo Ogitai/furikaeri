@@ -11,6 +11,12 @@ export function renderToday(root, ctx) {
   const today = ctx.today;
   const isToday = date === today;
 
+  // ホーム画面のアイコンから開いていないとき（Safari で開いたとき）は一言出す
+  const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  if (!standalone) {
+    root.append(h("p", { class: "banner" }, "記録は、ホーム画面に追加したアイコンから開いてください（Safari で開いたときとは保存場所が別です）"));
+  }
+
   // ---- 日付の切りかえ ----
   root.append(
     h("header", { class: "day-head" },
