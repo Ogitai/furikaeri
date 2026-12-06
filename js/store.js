@@ -131,11 +131,29 @@ export function importText(text) {
   } catch {
     throw new Error("読み込めない形式です");
   }
-  const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-  if (!isObject(obj) || obj.version !== 1 || !Array.isArray(obj.items) || !isObject(obj.records)) {
-    throw new Error("読み込めない形式です");
-  }
+  if (!isValidData(obj)) throw new Error("読み込めない形式です");
   return obj;
+}
+
+// 読み込んだデータの形を、項目・記録・評価の中身まで確かめる
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const isString = (v) => typeof v === "string";
+const isRating = (v) => v === null || v === "skip" || (Number.isInteger(v) && v >= 1 && v <= 5);
+
+function isValidData(obj) {
+  if (!isObject(obj) || obj.version !== 1) return false;
+  if (!Array.isArray(obj.items) || !obj.items.every((i) => isObject(i) && isString(i.id) && i.id !== "" && isString(i.name))) return false;
+  if (!(obj.lastBackupAt === null || obj.lastBackupAt === undefined || (isString(obj.lastBackupAt) && DATE_RE.test(obj.lastBackupAt)))) return false;
+  if (!isObject(obj.records)) return false;
+  return Object.entries(obj.records).every(([date, rec]) =>
+    DATE_RE.test(date) &&
+    isObject(rec) &&
+    isString(rec.good) &&
+    isString(rec.bad) &&
+    Array.isArray(rec.entries) &&
+    rec.entries.every((e) => isObject(e) && isString(e.id) && isString(e.name) && isRating(e.rating)),
+  );
 }
 
 // 最後のバックアップ（なければ一番古い記録の日）から7日たったら true

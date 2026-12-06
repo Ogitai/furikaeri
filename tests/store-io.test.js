@@ -55,6 +55,26 @@ test("おかしな文字列は読み込まない", () => {
   for (const t of bad) assert.throws(() => importText(t), /読み込めない形式です/);
 });
 
+test("中身の形がおかしいものは読み込まない", () => {
+  const wrap = (records, items = [{ id: "a", name: "A" }], lastBackupAt = null) =>
+    JSON.stringify({ version: 1, items, records, lastBackupAt });
+  const entry = (rating) => ({ entries: [{ id: "a", name: "A", rating }], good: "", bad: "" });
+  const bad = [
+    wrap({ "2026-12-07": { entries: "不正", good: "", bad: "" } }), // entries が配列でない
+    wrap({ "2026-12-07": entry(99) }), // 評価が 1〜5 でない
+    wrap({ "2026-12-07": entry(2.5) }),
+    wrap({ "2026-12-07": entry("5") }),
+    wrap({ "12月7日": entry(3) }), // 日付の形がちがう
+    wrap({ "2026-12-07": { entries: [], good: 1, bad: "" } }), // 文章が文字でない
+    wrap({}, [{ name: "id がない" }]), // 項目に id がない
+    wrap({}, undefined, 123), // 最後のバックアップの日付がおかしい
+  ];
+  for (const t of bad) assert.throws(() => importText(t), /読み込めない形式です/, t);
+  // 正しい形なら読み込める（今日はなし・未入力・日付ありのバックアップ）
+  const ok = wrap({ "2026-12-07": { entries: [{ id: "a", name: "A", rating: "skip" }, { id: "b", name: "B", rating: null }], good: "", bad: "" } }, undefined, "2026-12-01");
+  assert.equal(importText(ok).lastBackupAt, "2026-12-01");
+});
+
 test("バックアップの声かけ", () => {
   const d = createEmptyData();
   const a = addItem(d, "A");
