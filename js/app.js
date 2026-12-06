@@ -4,6 +4,7 @@ import { loadData, saveData } from "./store.js";
 import { recordDateFor } from "./dates.js";
 import { h } from "./dom.js";
 import { renderToday } from "./views/today.js";
+import { renderHistory } from "./views/history.js";
 
 const main = document.getElementById("main");
 const tabButtons = document.querySelectorAll(".tabs button");
@@ -25,7 +26,7 @@ function placeholder(root) {
 
 const views = {
   today: renderToday,
-  history: placeholder,
+  history: renderHistory,
   settings: placeholder,
 };
 

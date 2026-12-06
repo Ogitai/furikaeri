@@ -167,6 +167,41 @@ textarea {
   resize: none;
 }
 
+/* 履歴 */
+.chart-box {
+  padding: 8px 4px 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.chart { display: block; width: 100%; height: auto; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-label { fill: var(--muted); font-size: 10px; }
+.chart-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart-dot { fill: var(--accent); }
+
+.avg-list, .day-list { list-style: none; margin: 0; padding: 0; }
+.avg-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.avg-value { flex-shrink: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.day-list button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.day-score { font-weight: 700; font-variant-numeric: tabular-nums; }
+
 /* 共通の部品 */
 .empty { text-align: center; padding: 32px 0; color: var(--muted); }
 .primary {
