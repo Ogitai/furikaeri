@@ -1,0 +1,95 @@
+// データの形と、項目・評価の記録
+//
+// Data   = { version: 1, items: Item[], records: { [日付]: Rec }, lastBackupAt: 日付 | null }
+// Item   = { id, name }                      … 今の項目（並び順どおり）
+// Rec    = { entries: Entry[], good, bad }   … 1日分の記録
+// Entry  = { id, name, rating }              … rating は 1〜5、"skip"（今日はなし）、null（未入力）
+//
+// 記録には、記録したときの項目名も一緒に残す。
+// 項目を削除しても、過去の記録はその名前で残る。
+
+export function createEmptyData() {
+  return { version: 1, items: [], records: {}, lastBackupAt: null };
+}
+
+// ---- 項目の編集 ----
+
+export function addItem(data, name) {
+  const id = crypto.randomUUID();
+  data.items.push({ id, name });
+  return id;
+}
+
+export function renameItem(data, id, name) {
+  const item = data.items.find((i) => i.id === id);
+  if (item) item.name = name;
+}
+
+// 今の項目からだけ消す（過去の記録は消さない）
+export function removeItem(data, id) {
+  data.items = data.items.filter((i) => i.id !== id);
+}
+
+// delta: -1 で上へ、1 で下へ。端では何もしない
+export function moveItem(data, id, delta) {
+  const from = data.items.findIndex((i) => i.id === id);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= data.items.length) return;
+  const [item] = data.items.splice(from, 1);
+  data.items.splice(to, 0, item);
+}
+
+// ---- 1日分の記録 ----
+
+// その日に画面へ並べる項目と評価
+export function itemsForDate(data, date) {
+  const rec = data.records[date];
+  if (!rec) return data.items.map((i) => ({ id: i.id, name: i.name, rating: null }));
+
+  const current = new Map(data.items.map((i) => [i.id, i]));
+  const result = [];
+  for (const e of rec.entries) {
+    const item = current.get(e.id);
+    if (item) {
+      result.push({ id: e.id, name: item.name, rating: e.rating });
+    } else if (e.rating !== null) {
+      // 削除した項目は、評価してあれば記録したときの名前で出す
+      result.push({ id: e.id, name: e.name, rating: e.rating });
+    }
+  }
+  const inRecord = new Set(rec.entries.map((e) => e.id));
+  for (const i of data.items) {
+    if (!inRecord.has(i.id)) result.push({ id: i.id, name: i.name, rating: null });
+  }
+  return result;
+}
+
+// その日の記録がなければ作る
+function ensureRecord(data, date) {
+  if (!data.records[date]) {
+    data.records[date] = {
+      entries: itemsForDate(data, date).map((e) => ({ ...e })),
+      good: "",
+      bad: "",
+    };
+  }
+  return data.records[date];
+}
+
+export function setRating(data, date, itemId, rating) {
+  const rec = ensureRecord(data, date);
+  const item = data.items.find((i) => i.id === itemId);
+  let entry = rec.entries.find((e) => e.id === itemId);
+  if (!entry) {
+    entry = { id: itemId, name: item ? item.name : "", rating: null };
+    rec.entries.push(entry);
+  }
+  entry.rating = rating;
+  if (item) entry.name = item.name;
+}
+
+// field は "good"（よかったところ）か "bad"（反省するところ）
+export function setNote(data, date, field, text) {
+  const rec = ensureRecord(data, date);
+  rec[field] = text;
+}
