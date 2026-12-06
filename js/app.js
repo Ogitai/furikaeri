@@ -2,9 +2,9 @@
 // データを読み込み、どの画面を出すかを決めて、各画面に必要なもの（ctx）を渡す。
 import { loadData, saveData } from "./store.js";
 import { recordDateFor } from "./dates.js";
-import { h } from "./dom.js";
 import { renderToday } from "./views/today.js";
 import { renderHistory } from "./views/history.js";
+import { renderSettings } from "./views/settings.js";
 
 const main = document.getElementById("main");
 const tabButtons = document.querySelectorAll(".tabs button");
@@ -13,21 +13,18 @@ function currentDay() {
   return recordDateFor(new Date());
 }
 
+const data = loadData(localStorage);
 const state = {
-  data: loadData(localStorage),
-  tab: "today",
+  data,
+  tab: data.items.length === 0 ? "settings" : "today", // 項目がまだなければ設定から始める
   date: currentDay(),
   lastToday: currentDay(),
 };
 
-function placeholder(root) {
-  root.append(h("p", { class: "empty" }, "準備中"));
-}
-
 const views = {
   today: renderToday,
   history: renderHistory,
-  settings: placeholder,
+  settings: renderSettings,
 };
 
 const ctx = {

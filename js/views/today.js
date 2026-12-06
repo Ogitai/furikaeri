@@ -105,5 +105,5 @@ export function renderToday(root, ctx) {
 // 書いた量に合わせて欄の高さをのばす
 function grow(ta) {
   ta.style.height = "auto";
-  ta.style.height = ta.scrollHeight + "px";
+  ta.style.height = ta.scrollHeight + (ta.offsetHeight - ta.clientHeight) + "px"; // 枠線の分も足す
 }

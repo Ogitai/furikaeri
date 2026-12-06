@@ -202,6 +202,43 @@ textarea {
 }
 .day-score { font-weight: 700; font-variant-numeric: tabular-nums; }
 
+/* 設定 */
+.item-edit { list-style: none; margin: 0; padding: 0; }
+.item-edit li {
+  display: grid;
+  grid-template-columns: 1fr 44px 44px auto; /* 1行目: 名前（全幅）、2行目: ↑ ↓ 削除 */
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.item-edit .name-edit { grid-column: 1 / -1; min-height: 44px; padding: 9px 12px; overflow-y: hidden; }
+.item-edit li > button:first-of-type { grid-column: 2; }
+input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* iPhone で勝手に拡大されないように */
+}
+.icon {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.icon:disabled { opacity: 0.35; cursor: default; }
+.icon.danger { padding: 0 10px; color: var(--warn); font-size: 14px; }
+.item-add { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 12px; }
+.backup-box { margin-top: 12px; }
+.status { font-size: 14px; color: var(--accent); margin: 8px 0 0; }
+.status.error { color: var(--warn); }
+.actions { margin-top: 8px; }
+
 /* 共通の部品 */
 .empty { text-align: center; padding: 32px 0; color: var(--muted); }
 .primary {
